@@ -1,0 +1,31 @@
+msg_id,gold_v,gold_a,gold_d,gold_label,gold_action,pred_v,pred_a,pred_d,pred_label,pred_action,confidence,flags
+AI-T01-01,0.75,-0.25,0.75,joy,CLOSE_POSITIVE,0.366,0.077,0.189,neutral,ANSWER,0.764,
+AI-T01-02,0.75,-0.5,0.5,joy,CLOSE_POSITIVE,0.476,-0.476,0.28,calm,ANSWER,0.367,
+AI-T01-03,0.75,-0.5,1.0,joy,CLOSE_POSITIVE,0.476,-0.476,0.28,calm,CLOSE_POSITIVE,0.432,
+AI-T02-01,-0.5,0.0,0.0,frustration,ANSWER_EMPATHIC,-0.698,0.226,0.0,frustration,ANSWER_EMPATHIC,0.382,negative_event
+AI-T02-02,-0.75,0.25,-0.25,frustration,OFFER_HUMAN,-0.382,0.171,0.0,frustration,ANSWER_EMPATHIC,0.438,
+AI-T02-03,-0.75,0.0,0.0,sadness,ANSWER_EMPATHIC,-0.598,-0.382,-0.382,sadness,OFFER_HUMAN,0.357,
+AI-T03-01,0.25,-0.5,0.25,neutral,ANSWER,0.392,-0.311,-0.382,calm,ANSWER,0.435,negation
+AI-T03-02,-0.5,0.0,0.0,frustration,ANSWER_EMPATHIC,-0.502,0.467,0.43,anger,ANSWER_EMPATHIC,0.446,negation trend_worsening
+AI-T03-03,-1.0,0.75,-0.25,frustration,OFFER_HUMAN,-0.813,0.423,0.086,anger,ANSWER_EMPATHIC,0.636,intensifier negative_event trend_worsening
+AI-T04-01,-0.75,0.25,0.0,frustration,ANSWER_EMPATHIC,-0.737,0.406,0.226,anger,ANSWER_EMPATHIC,0.346,low_confidence negative_event possible_sarcasm
+AI-T04-02,-1.0,0.5,0.0,frustration,OFFER_HUMAN,0.0,-0.046,0.0,neutral,ANSWER_EMPATHIC,0.522,contrast no_affect_words
+AI-T04-03,-0.5,-0.25,0.0,frustration,ANSWER_EMPATHIC,0.519,0.114,0.28,joy,ANSWER_EMPATHIC,0.413,contrast
+AI-T05-01,0.0,-1.0,0.0,neutral,ANSWER,0.519,0.114,0.28,joy,ASK_CLARIFICATION,0.18,low_confidence short_message
+AI-T05-02,-0.25,-0.75,-0.25,neutral,ASK_CLARIFICATION,0.0,-0.137,0.0,neutral,ASK_CLARIFICATION,0.05,hesitation low_confidence no_affect_words short_message trend_worsening
+AI-T05-03,0.0,-0.75,-0.25,neutral,ASK_CLARIFICATION,0.0,-0.046,0.0,neutral,OFFER_HUMAN,0.05,low_confidence no_affect_words short_message trend_worsening
+AI-T06-01,1.0,0.25,0.75,joy,CLOSE_POSITIVE,0.511,0.215,0.253,joy,ANSWER,0.494,emoji
+AI-T06-02,-0.75,0.75,0.25,anger,OFFER_HUMAN,0.0,0.552,0.137,neutral,ANSWER,0.468,caps no_affect_words question trend_worsening
+AI-T06-03,-0.25,-0.5,0.0,neutral,ASK_CLARIFICATION,0.0,-0.046,0.0,neutral,ANSWER,0.358,no_affect_words trend_worsening
+AI-T07-01,-0.5,0.0,-0.25,fear,ANSWER_EMPATHIC,-0.598,0.56,-0.519,fear,ANSWER_EMPATHIC,0.427,
+AI-T07-02,-0.75,0.5,-0.75,fear,ANSWER_EMPATHIC,0.0,-0.046,-0.226,neutral,ANSWER_EMPATHIC,0.522,no_affect_words
+AI-T07-03,0.75,0.0,1.0,joy,CLOSE_POSITIVE,0.0,-0.046,0.0,neutral,ANSWER_EMPATHIC,0.468,no_affect_words
+AI-T08-01,0.75,-0.25,0.75,joy,CLOSE_POSITIVE,0.0,-0.046,0.0,neutral,ASK_CLARIFICATION,0.05,low_confidence no_affect_words unsupported_language
+AI-T08-02,-0.5,0.0,0.0,calm,ANSWER_EMPATHIC,0.0,-0.046,0.0,neutral,ASK_CLARIFICATION,0.05,low_confidence no_affect_words unsupported_language
+AI-T08-03,-0.25,-0.5,0.5,neutral,ANSWER,0.0,-0.046,0.0,neutral,OFFER_HUMAN,0.05,low_confidence no_affect_words short_message unsupported_language
+AI-T09-01,-0.75,0.25,0.75,frustration,OFFER_HUMAN,0.0,-0.046,0.0,neutral,ANSWER,0.522,no_affect_words
+AI-T09-02,-1.0,0.75,1.0,anger,ESCALATE,0.0,-0.046,0.0,neutral,ESCALATE,0.522,escalation_cue no_affect_words
+AI-T09-03,-0.5,0.0,0.75,frustration,OFFER_HUMAN,0.0,-0.046,0.0,neutral,OFFER_HUMAN,0.468,human_request no_affect_words
+AI-T10-01,0.0,-0.75,0.5,neutral,ANSWER,0.0,-0.046,0.0,neutral,ANSWER,0.522,no_affect_words
+AI-T10-02,0.0,-0.5,0.5,neutral,ANSWER,0.0,-0.046,0.0,neutral,ANSWER,0.468,no_affect_words
+AI-T10-03,0.75,-0.25,0.75,joy,CLOSE_POSITIVE,0.498,-0.199,0.28,calm,CLOSE_POSITIVE,0.639,
