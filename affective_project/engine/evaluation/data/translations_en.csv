@@ -1,0 +1,14 @@
+msg_id,language,english
+M4-05,Portuguese,"Thank you, everything has been sorted out."
+AI-D08-01,Portuguese,"Thank you, the delivery was fast and the box is in perfect condition."
+AI-D08-02,Portuguese,The order arrived late again and I am very frustrated.
+AI-D08-03,Portuguese,"I am not dissatisfied with the support, I just need help with the refund."
+AI-D09-01,Russian,"Hello, where is my parcel?"
+AI-D09-02,Chinese,When will my order arrive?
+AI-D09-03,Arabic,"Hello, where is my order?"
+AI-T07-01,Portuguese,I am worried because the payment was declined.
+AI-T07-02,Portuguese,Please help me; I don't know what to do.
+AI-T07-03,Portuguese,I updated my card details and the purchase went through without any problems.
+AI-T08-01,Russian,"Thank you for the help, now everything works."
+AI-T08-02,Russian,"My headphones broke, help."
+AI-T08-03,Chinese,I would like to request a refund.

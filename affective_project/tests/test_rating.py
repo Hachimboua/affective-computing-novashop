@@ -132,6 +132,52 @@ class RatingInputTests(unittest.TestCase):
             self.assertEqual([row["msg_id"] for row in rated], ["C1-01", "C1-02"])
             self.assertIn("My delivery is late.", output.getvalue())
 
+    def test_translations_are_shown_to_raters_and_cover_non_english_messages(self):
+        from engine.evaluation.rate import load_translations
+
+        translations = load_translations()
+        message_ids = {message["msg_id"] for message in load_messages()}
+        self.assertTrue(set(translations) <= message_ids)
+        for msg_id in ("M4-05", "AI-D08-01", "AI-D09-01", "AI-T07-02", "AI-T08-03"):
+            self.assertIn(msg_id, translations)
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            dataset = root / "messages.csv"
+            with dataset.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(
+                    ("msg_id", "conversation_id", "turn", "split", "text", "source", "case_type")
+                )
+                writer.writerow(("C1-01", "C1", 1, "dev", "Olá", "ai_draft", "pt"))
+                writer.writerow(("C1-02", "C1", 2, "dev", "Obrigado", "ai_draft", "pt"))
+            translations_path = root / "translations.csv"
+            with translations_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(("msg_id", "language", "english"))
+                writer.writerow(("C1-01", "Portuguese", "Hello"))
+                writer.writerow(("C1-02", "Portuguese", "Thank you"))
+            answers = ["5", "5", "5", "neutral", "ANSWER", ""] * 2
+            output = StringIO()
+            with patch("builtins.input", side_effect=answers), redirect_stdout(output):
+                rate_messages(
+                    "R01",
+                    dataset=dataset,
+                    ratings_dir=root / "ratings",
+                    translations_path=translations_path,
+                )
+        shown = output.getvalue()
+        self.assertIn("(English translation of the Portuguese: Hello)", shown)
+        self.assertIn("     (English translation of the Portuguese: Hello)", shown)
+        self.assertIn("(English translation of the Portuguese: Thank you)", shown)
+
+    def test_engine_never_reads_the_rater_translations(self):
+        engine_dir = Path(__file__).resolve().parents[1] / "engine"
+        for path in engine_dir.rglob("*.py"):
+            if path.parent.name == "evaluation" and path.name == "rate.py":
+                continue
+            self.assertNotIn("translations_en", path.read_text(encoding="utf-8"), path)
+
     def test_dataset_has_conversation_consistent_splits_and_expected_sources(self):
         messages = load_messages()
         splits = {}

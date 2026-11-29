@@ -53,6 +53,12 @@ about this?"* is `OFFER_HUMAN`, while *"Your courier threatened me at my
 door"* is `ESCALATE`. The kit names both actions but does not define them; this
 distinction is the project's own design decision.
 
+Some messages are not in English. The rating tool shows an English
+translation under each of them so that you can rate the feeling. The assistant
+itself understands only English and Portuguese, and it never sees these
+translations. If you rate in the spreadsheet, the translations are listed at
+the end of this file.
+
 Use the middle of a scale when the expression is mixed or neither strongly
 positive nor negative. A clear neutral information request can have a moderate
 rating; low valence/arousal is not the same as uncertainty. If a message is
@@ -64,3 +70,21 @@ that helps explain your choice.
 There are 88 messages in short conversations. Allow about 20-30 minutes and
 take breaks if needed. Comments are optional; keep them brief and do not enter
 personal information, names, email addresses, or real order/account numbers.
+
+## Translations of the non-English messages
+
+| Message | Language | English translation |
+|---|---|---|
+| M4-05 | Portuguese | Thank you, everything has been sorted out. |
+| AI-D08-01 | Portuguese | Thank you, the delivery was fast and the box is in perfect condition. |
+| AI-D08-02 | Portuguese | The order arrived late again and I am very frustrated. |
+| AI-D08-03 | Portuguese | I am not dissatisfied with the support, I just need help with the refund. |
+| AI-D09-01 | Russian | Hello, where is my parcel? |
+| AI-D09-02 | Chinese | When will my order arrive? |
+| AI-D09-03 | Arabic | Hello, where is my order? |
+| AI-T07-01 | Portuguese | I am worried because the payment was declined. |
+| AI-T07-02 | Portuguese | Please help me; I don't know what to do. |
+| AI-T07-03 | Portuguese | I updated my card details and the purchase went through without any problems. |
+| AI-T08-01 | Russian | Thank you for the help, now everything works. |
+| AI-T08-02 | Russian | My headphones broke, help. |
+| AI-T08-03 | Chinese | I would like to request a refund. |

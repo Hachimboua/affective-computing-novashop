@@ -7,6 +7,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATASET = HERE / "data" / "messages.csv"
+# English translations shown to raters under non-English messages. They are a
+# rating aid only: the engine never reads this file.
+TRANSLATIONS = HERE / "data" / "translations_en.csv"
 RATINGS_DIR = HERE / "ratings"
 FIELDS = (
     "msg_id",
@@ -93,6 +96,30 @@ def load_messages(path=DATASET):
     return messages
 
 
+def load_translations(path=TRANSLATIONS):
+    """Return {msg_id: (language, english)}; an absent file means no translations."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    translations = {}
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != ["msg_id", "language", "english"]:
+            raise ValueError("Translation CSV must have msg_id, language, english.")
+        for row in reader:
+            if not all((row.get(field) or "").strip() for field in reader.fieldnames):
+                raise ValueError("Every translation row needs all three fields.")
+            translations[row["msg_id"]] = (row["language"], row["english"])
+    return translations
+
+
+def _translation_line(translations, msg_id, indent=""):
+    if msg_id not in translations:
+        return None
+    language, english = translations[msg_id]
+    return "%s(English translation of the %s: %s)" % (indent, language, english)
+
+
 def load_completed_ids(path):
     """Return message IDs already rated so an interrupted session can resume."""
     if not path.exists() or path.stat().st_size == 0:
@@ -126,10 +153,13 @@ def _prompt_choice(prompt, choices):
         print("Choose one of the listed options.")
 
 
-def rate_messages(rater_id, dataset=DATASET, ratings_dir=RATINGS_DIR):
+def rate_messages(
+    rater_id, dataset=DATASET, ratings_dir=RATINGS_DIR, translations_path=TRANSLATIONS
+):
     """Rate each message with conversation context and append answers as given."""
     rater_id = sanitize_rater_id(rater_id)
     messages = load_messages(dataset)
+    translations = load_translations(translations_path)
     ratings_dir.mkdir(parents=True, exist_ok=True)
     output = ratings_dir / (rater_id + ".csv")
     completed = load_completed_ids(output)
@@ -146,15 +176,21 @@ def rate_messages(rater_id, dataset=DATASET, ratings_dir=RATINGS_DIR):
             conversation_id = message["conversation_id"]
             history = earlier.setdefault(conversation_id, [])
             if message["msg_id"] in completed:
-                history.append(message["text"])
+                history.append((message["msg_id"], message["text"]))
                 continue
 
             print("\nConversation %s, turn %d" % (conversation_id, message["turn"]))
             if history:
                 print("Earlier turns:")
-                for turn, text in enumerate(history, 1):
+                for turn, (earlier_id, text) in enumerate(history, 1):
                     print("  %d. Customer: %s" % (turn, text))
+                    line = _translation_line(translations, earlier_id, "     ")
+                    if line:
+                        print(line)
             print("Current customer message: %s" % message["text"])
+            line = _translation_line(translations, message["msg_id"])
+            if line:
+                print(line)
             print("Rate the emotion expressed in the text, not what you would feel.")
 
             valence = _prompt_scale("Valence / pleasure")
@@ -179,7 +215,7 @@ def rate_messages(rater_id, dataset=DATASET, ratings_dir=RATINGS_DIR):
                 }
             )
             stream.flush()
-            history.append(message["text"])
+            history.append((message["msg_id"], message["text"]))
 
     print("Ratings saved to %s" % output)
     return output
