@@ -33,16 +33,25 @@ The Self-Assessment Manikin (SAM) uses three 9-point dimensions:
 
 Choose the best-fitting label from exactly these seven: `neutral`, `calm`,
 `joy`, `anger`, `frustration`, `fear`, `sadness`.
-Then choose the support action you think is appropriate:
-`ANSWER`, `ANSWER_EMPATHIC`, `ASK_CLARIFICATION`, `OFFER_HUMAN`, `ESCALATE`,
-or `CLOSE_POSITIVE`.
+Then choose the support action you think is most appropriate as the
+assistant's next step:
 
-The kit does not define the exact distinction between `OFFER_HUMAN` and
-`ESCALATE`. The provisional interpretation is that `OFFER_HUMAN` offers a
-human handoff, while `ESCALATE` routes an urgent or high-risk issue for
-higher-priority handling. Confirm this distinction with the teacher before
-collecting action ratings; do not treat this provisional text as an official
-course definition.
+- `ANSWER`: a normal, factual answer.
+- `ANSWER_EMPATHIC`: an answer that also acknowledges the customer's feelings.
+- `ASK_CLARIFICATION`: ask what the customer means before answering.
+- `OFFER_HUMAN`: offer a transfer to a human colleague, which the customer can
+  accept or decline.
+- `ESCALATE`: hand the case to a human immediately, as a priority, without
+  asking first.
+- `CLOSE_POSITIVE`: end the conversation on a positive note.
+
+Choose `ESCALATE` rather than `OFFER_HUMAN` only when the situation is urgent:
+a threat of legal action or of contacting the police or a consumer authority,
+insults or abuse, a risk to someone's safety, or anger that stays very strong
+over several messages. For example, *"Could someone from your team call me
+about this?"* is `OFFER_HUMAN`, while *"Your courier threatened me at my
+door"* is `ESCALATE`. The kit names both actions but does not define them; this
+distinction is the project's own design decision.
 
 Use the middle of a scale when the expression is mixed or neither strongly
 positive nor negative. A clear neutral information request can have a moderate

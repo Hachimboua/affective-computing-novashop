@@ -103,7 +103,7 @@ Agitated is more activated than calm; both calm speakers stay calm despite very 
 | R6_EMPATHY | ANSWER_EMPATHIC | negative state or message, with hysteresis (exit only above −0.15) |
 | R7_DEFAULT | ANSWER | otherwise |
 
-**OFFER_HUMAN vs ESCALATE** (provisional, `[[CONFIRM with the teacher]]`): offering a transfer that the customer can accept, versus an urgent priority handover. Explicit signals win over the emotion estimate (scenario M3).
+**OFFER_HUMAN vs ESCALATE** (our design decision; the kit names both actions but does not define them): offering a transfer that the customer can accept or decline, versus an urgent priority handover for legal or authority threats, abuse, safety risks or sustained severe anger. The rater instructions use the same definition. Explicit signals win over the emotion estimate (scenario M3).
 
 **Replies** (`engine/policy/replies.py`): templates per action and intent in English and Portuguese, two variants chosen deterministically, in the customer's language, bilingual when the language is not supported. Rules: name the problem, give a concrete next step, never claim to be human, never invent an order status, mention emergency services only for safety cues.
 

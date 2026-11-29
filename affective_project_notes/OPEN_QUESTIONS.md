@@ -8,8 +8,6 @@
 - Is adding a student run/test README at the project root permitted? The
   current decision is to leave the kit-root README unchanged and put those
   instructions in `engine/README.md`.
-- What exact distinction should the policy use between `OFFER_HUMAN` and
-  `ESCALATE`? The kit lists both names but gives no definitions.
 - Is Portuguese the sole required language beyond English? The mandatory M4
   scenario includes Portuguese; other language requirements are unspecified.
 - Is the optional voice channel in scope, and are the synthetic WAVs the only
@@ -21,6 +19,13 @@
   deadline, student display name, and whether SAM raters are available.
 
 ## Resolved for implementation
+
+- `OFFER_HUMAN` vs `ESCALATE` (decided by the student on 29/11/2026, without
+  asking the teacher): `OFFER_HUMAN` offers a transfer that the customer can
+  accept or decline; `ESCALATE` is an urgent priority handover for legal or
+  authority threats, abuse, safety risks, or sustained severe anger. The kit
+  names both actions without defining them, so the report presents this as a
+  stated design decision. The rater instructions use the same definition.
 
 - Architecture approved: preserve `engine.engine.Engine`, organize modules
   under `engine/`, and follow the kit/notes/test file boundaries recorded in
@@ -43,8 +48,8 @@
 
 ## Decided by the AI, to confirm
 
-- Until the teacher clarifies the action semantics, use the continuation
-  prompt's provisional distinction: `OFFER_HUMAN` offers a transfer for a
+- (Confirmed by the student on 29/11/2026; see "Resolved for implementation".)
+  Action semantics follow the continuation prompt's distinction: `OFFER_HUMAN` offers a transfer for a
   human request or persistent unresolved distress; `ESCALATE` is an urgent
   priority handover for safety, abuse, legal/authority threats, or sustained
   severe high-activation distress. Explicit legal or safety signals take

@@ -57,8 +57,9 @@
 
 | Step | Status |
 |---|---|
-| Teacher confirms solo project, deadline, `tests/` and README placement, OFFER_HUMAN vs ESCALATE | ⏳ (`OPEN_QUESTIONS.md`) |
-| Tier review in the lexicon sheet, then sync and tests | ⏳ |
+| Teacher confirms solo project, deadline, `tests/` and README placement | ⏳ (`OPEN_QUESTIONS.md`) |
+| OFFER_HUMAN vs ESCALATE | ✅ our own definition, kept as a stated design decision (29/11) |
+| Tier review in the lexicon sheet, then sync and tests | ✅ 35 changes accepted, 135 tests OK (29/11) |
 | Your own SAM ratings, then 2–4 volunteers | ⏳ |
 | Run the evaluation (dev, then test) and add the numbers to the report | ⏳ |
 | Export `report.pdf`, record and compress `video_demo.mp4`, keep the demo log | ⏳ |
