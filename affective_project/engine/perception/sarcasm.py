@@ -6,6 +6,9 @@ from .text_matching import contains_any
 
 
 _RESOLUTION_CUES = frozenset(("resolved", "fixed", "solved", "resolvido", "resolvida"))
+# "Still, ..." at the start of a sentence means "nevertheless" (a sincere
+# concession), unlike "it is still broken", which signals a repeated problem.
+_CONCESSIVE_STILL = re.compile(r"(^|[.!?;:]\s*)still\s*,")
 
 
 def score_sarcasm(text, contributions, language, context_valence=0.0):
@@ -22,8 +25,9 @@ def score_sarcasm(text, contributions, language, context_valence=0.0):
     positive = any(
         item.valence > config.SARCASM_POSITIVE_MIN for item in contributions
     )
+    event_text = _CONCESSIVE_STILL.sub(r"\1", normalized)
     negative_event = contains_any(
-        normalized,
+        event_text,
         (
             config.SARCASM_NEGATIVE_EVENT_TERMS | config.SARCASM_REPETITION_CUES
         ),

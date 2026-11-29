@@ -570,3 +570,8 @@ pt,pt.tsv,soberba,superb (f.) (see note),JOY,NEUTRAL,Also means arrogant ('sober
 pt,pt.tsv,soberbo,superb (m.) (see note),JOY,NEUTRAL,Also means arrogant: NEUTRAL?
 pt,pt.tsv,sortuda,lucky (f.),JOY,,
 pt,pt.tsv,sortudo,lucky (m.),JOY,,
+en,phrases_en.tsv,do not know what to do,,FEAR,,Added 29/11/2026 after the dev error analysis (Claude); not copied from a message
+en,phrases_en.tsv,don't know what to do,,FEAR,,Added 29/11/2026 after the dev error analysis (Claude); not copied from a message
+en,phrases_en.tsv,ever arrive,,SADNESS,,Added 29/11/2026 after the dev error analysis (Claude); not copied from a message
+en,phrases_en.tsv,was supposed to,,PROBLEM,,Added 29/11/2026 after the dev error analysis (Claude); not copied from a message
+en,phrases_en.tsv,were supposed to,,PROBLEM,,Added 29/11/2026 after the dev error analysis (Claude); not copied from a message

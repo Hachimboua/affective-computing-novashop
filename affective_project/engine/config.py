@@ -269,6 +269,16 @@ ESCALATION_CUES = frozenset(
         "lawyer",
         "sue",
         "chargeback",
+        "charge back",
+        "dispute the charge",
+        "dispute this charge",
+        "dispute the payment",
+        "report the charge",
+        "report this charge",
+        "report the payment",
+        "report it to my bank",
+        "report this to my bank",
+        "complain to my bank",
         "consumer protection",
         "report you",
         "court",
@@ -278,6 +288,10 @@ ESCALATION_CUES = frozenset(
         "tribunal",
         "proteção do consumidor",
         "reclamação formal",
+        "contestar a cobrança",
+        "contestar o pagamento",
+        "queixa ao banco",
+        "reclamar ao banco",
     )
 )
 SAFETY_CUES = frozenset(
@@ -381,6 +395,7 @@ ESC_TURNS = 2  # Raising it needs longer persistence; lowering it reacts to shor
 ESC_NEG_STREAK = 4  # Raising it tolerates longer complaint streaks; lowering it escalates sooner.
 HUMAN_V = -0.45  # More negative delays offers; closer to zero offers a person for milder distress.
 HUMAN_STREAK = 3  # Raising it needs more negative turns; lowering it offers a person sooner.
+HUMAN_MIN_ACTIVITY = -0.20  # Persistent or repeated negative turns offer a person only above this state activity; sad, low-energy customers get empathy instead (kit scenario P2). Lowering it offers people to calmer customers too.
 REPEATED_ISSUE_MIN = 2  # Raising it waits for more repeated issues; lowering it may over-offer.
 DOMAIN_PROBLEM_VALENCE = -0.25  # More negative strengthens missed-service cues; closer to zero is more conservative.
 HUMAN_OFFER_COOLDOWN_TURNS = 2  # Raising it avoids repeated offers longer; lowering it permits quicker reminders.

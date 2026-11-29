@@ -182,13 +182,19 @@ def _uncertain(context):
 
 def _human_offer(context):
     state = context["state"]
+    # Sad, low-energy customers (kit scenario P2) get empathy rather than a
+    # transfer offer; persistent or repeated problems from more activated
+    # customers lead to an offer of a person.
+    not_low_energy = state["activity"] > config.HUMAN_MIN_ACTIVITY
+    persistent = state["valence"] <= config.HUMAN_V and (
+        state["neg_streak"] >= config.HUMAN_STREAK
+        or state["trend"] <= config.TREND_WORSENING_THRESHOLD
+    )
     needs_human = (
-        state["valence"] <= config.HUMAN_V
-        and (
-            state["neg_streak"] >= config.HUMAN_STREAK
-            or state["trend"] <= config.TREND_WORSENING_THRESHOLD
-        )
-    ) or state["repeated_issue"] or _short_shout_in_distress(context)
+        (persistent and not_low_energy)
+        or (state["repeated_issue"] and not_low_energy)
+        or _short_shout_in_distress(context)
+    )
     if not needs_human:
         return None
     offered_recently = (

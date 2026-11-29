@@ -210,3 +210,28 @@
   correctly, and its test reads it with `utf-8-sig` (same assertions);
   (3) `rating_instructions.md` still listed the old label names and a different
   command, which would have made spreadsheet ratings fail validation.
+
+## Dev error analysis and fixes (29/11/2026)
+
+- After my R01 ratings, the dev split showed four error groups: negative
+  messages without feeling words read as neutral; one sincere "Still, ..."
+  message read as sarcasm; low agreement on energy (activity); and action
+  mismatches around OFFER_HUMAN.
+- Fixes, all general rules written by Claude from dev errors only (no message
+  copied): phrases `do not know what to do` / `don't know what to do` (FEAR),
+  `ever arrive` (SADNESS), `was supposed to` / `were supposed to` (PROBLEM);
+  bank and chargeback threats as escalation cues (EN and PT); a sentence-initial
+  concessive "Still," is no longer a repetition cue for sarcasm; and a new
+  `HUMAN_MIN_ACTIVITY` (-0.20): persistent or repeated negative turns offer a
+  person only when the customer is not low-energy, so sad customers get empathy.
+- Problem found on the way: `ever arrive` as FEAR broke kit scenario P2, whose
+  spec asks for low-activity sadness and empathic answers. P2 had passed only
+  because the engine misread its third message as neutral. Retiered to SADNESS
+  and added the low-energy rule instead of weakening the test.
+- Dev before -> after: valence Pearson 0.779 -> 0.872, label accuracy 0.466 ->
+  0.483, action accuracy 0.517 -> 0.569, action cost 0.638 -> 0.534; activity
+  Pearson 0.200 -> 0.188 (unchanged weakness). 147 tests pass.
+- Test-set integrity: the Portuguese equivalent of "I don't know what to do"
+  (`não sei o que fazer`) was deliberately NOT added, because Claude had seen a
+  test message containing it while preparing rater translations. The test
+  split was not run before these fixes.
