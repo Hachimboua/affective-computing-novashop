@@ -53,6 +53,22 @@ The scenario runner prints each turn and writes a session log under `logs/`.
 Use only the supplied scenario files for this command. Do not pass evaluation
 messages to the scenario runner.
 
+Open the 3D VAD test window (a local page in your browser):
+
+```text
+python -m engine.ui
+```
+
+It opens `http://127.0.0.1:8765/` and works offline; the server listens only
+on this computer and uses no third-party package. Type messages as the
+customer to see the reply, the action and the policy rule that chose it, the
+point in a rotatable valence-activity-dominance cube next to the seven label
+prototypes, the remembered mood over the conversation, the words that counted
+and the confidence. **Test tools** replays the kit scenarios and compares rated
+conversations with the human ratings in `engine/evaluation/ratings`. Stop it
+with Ctrl+C. Options: `--port N` and `--no-browser`. Unlike the desktop
+window, it writes no session logs.
+
 Run the full unit suite and the public contract check:
 
 ```text

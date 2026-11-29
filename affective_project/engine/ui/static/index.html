@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaShop assistant · 3D VAD view</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --bot: #f1f3f6; --user: #2f5bd3;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .mode { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  button, select { font: inherit; }
+  button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: #c5cad3; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  select { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--card); max-width: 260px; }
+  details.tools { position: relative; }
+  details.tools > summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--card); }
+  details.tools > summary::-webkit-details-marker { display: none; }
+  details.tools[open] > summary { border-color: var(--accent); }
+  .tools-panel { position: absolute; right: 0; top: 40px; z-index: 5; width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .tools-panel h3 { margin: 0 0 6px; font-size: 13px; }
+  .tools-panel p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  .tools-panel .row { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tools-panel .row select { flex: 1; max-width: none; }
+
+  main { display: grid; grid-template-columns: minmax(340px, 38%) 1fr; gap: 14px; padding: 14px; height: calc(100% - 58px); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  .chat { display: flex; flex-direction: column; min-height: 0; }
+  .chat-head { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .chat-head b { flex: 1; }
+  .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .empty { color: var(--muted); text-align: center; margin: auto; max-width: 260px; }
+  .bubble { max-width: 86%; padding: 9px 12px; border-radius: 14px; cursor: pointer; border: 2px solid transparent; white-space: pre-wrap; word-wrap: break-word; }
+  .bubble.user { align-self: flex-end; background: var(--user); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .bubble.selected { border-color: #f2b705; }
+  .bubble .meta { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .bubble.user .meta { justify-content: flex-end; }
+  .turn-no { font-size: 11px; opacity: .75; margin-bottom: 2px; }
+  .composer { border-top: 1px solid var(--line); padding: 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .composer textarea { resize: none; height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; }
+  .composer textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .composer .side { display: flex; flex-direction: column; gap: 6px; }
+  .composer .voice { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .composer .voice select { font-size: 12px; padding: 3px 6px; }
+
+  .right { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 0; overflow-y: auto; }
+  .viz { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
+  .graph-card { padding: 10px; position: relative; }
+  .graph-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .graph-tools .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .graph-tools button { padding: 3px 9px; font-size: 12px; }
+  .graph-tools button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  #graph { width: 100%; aspect-ratio: 1 / 0.72; display: block; cursor: grab; touch-action: none; }
+  #graph.dragging { cursor: grabbing; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: -1px; }
+  .tip { position: absolute; pointer-events: none; background: #1d2330; color: #fff; font-size: 12px; padding: 6px 8px; border-radius: 6px; max-width: 260px; display: none; z-index: 3; }
+  .side-col { display: grid; grid-template-rows: auto 1fr; gap: 14px; min-height: 0; }
+  .timeline-card { padding: 10px; }
+  .timeline-card h3, .panel h3 { margin: 0 0 6px; font-size: 13px; }
+  #timeline { width: 100%; height: 150px; display: block; }
+  .tl-legend { font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+  .tl-legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--c); vertical-align: middle; margin-right: 4px; }
+  .tl-legend i.dash { border-top-style: dashed; }
+
+  .analysis { padding: 14px; }
+  .analysis-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .analysis-head h2 { font-size: 15px; margin: 0; }
+  .analysis-head .quote { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .panel { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .panel .sub { color: var(--muted); font-size: 12px; }
+  .gauge { margin: 8px 0 10px; }
+  .gauge .top { display: flex; justify-content: space-between; font-size: 12px; }
+  .gauge .top b { font-size: 13px; }
+  .gauge .bar { position: relative; height: 10px; background: linear-gradient(90deg, #fde2e2, #f6f7f9 50%, #e0f3e6); border-radius: 6px; margin: 4px 0 2px; }
+  .gauge .bar.a { background: linear-gradient(90deg, #e3eefc, #f6f7f9 50%, #fde8d4); }
+  .gauge .bar.d { background: linear-gradient(90deg, #efe6fb, #f6f7f9 50%, #e2f1f3); }
+  .gauge .bar::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px dashed #b7bcc6; }
+  .gauge .mark { position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 2px; background: var(--ink); transform: translateX(-2px); }
+  .gauge .mark.human { background: transparent; border: 2px solid #f2b705; width: 10px; height: 10px; top: 0; transform: translateX(-5px) rotate(45deg); border-radius: 2px; }
+  .gauge .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .chip.label { color: #fff; background: var(--c); }
+  .chip.grey { background: #eef0f3; color: #4b5563; }
+  .chip.warn { background: #fff3d6; color: #8a5a00; }
+  .bubble.user .chip { background: rgba(255,255,255,.22); color: #fff; }
+  .big-chip { font-size: 14px; padding: 4px 12px; }
+  .conf { height: 8px; border-radius: 5px; background: #eef0f3; overflow: hidden; margin: 6px 0 2px; }
+  .conf > div { height: 100%; background: var(--accent); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; margin-top: 6px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  .words { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .word { font-size: 12px; border-radius: 6px; padding: 2px 7px; border: 1px solid var(--line); }
+  .word.neg { background: #fdecec; border-color: #f6caca; }
+  .word.pos { background: #e8f6ec; border-color: #c4e6cf; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .no { color: #b42318; font-weight: 600; }
+  .reason { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .error-bar { display: none; background: #fdecec; color: #b42318; padding: 8px 18px; border-bottom: 1px solid #f6caca; }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    .chat { height: 70vh; }
+    .viz { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>NovaShop assistant · 3D VAD view</h1>
+  <span class="mode" id="mode">Live chat</span>
+  <span class="spacer"></span>
+  <button id="resetBtn" title="Start a new conversation (the engine forgets the mood)">New conversation</button>
+  <details class="tools" id="tools">
+    <summary>Test tools ▾</summary>
+    <div class="tools-panel">
+      <h3>Play a kit scenario</h3>
+      <p>Replays one of the professor's scenarios from a fresh start.</p>
+      <div class="row"><select id="scenarioSel"></select><button id="scenarioBtn">Play</button></div>
+      <h3>Compare with the human ratings</h3>
+      <p id="compareNote">Replays a rated conversation and shows the ratings (◆) next to the engine (●).</p>
+      <div class="row"><select id="compareSel"></select><button id="compareBtn">Compare</button></div>
+    </div>
+  </details>
+</header>
+<div class="error-bar" id="errorBar"></div>
+
+<main>
+  <section class="card chat">
+    <div class="chat-head"><b>Customer chat</b><span class="chip grey" id="turnCount">0 messages</span></div>
+    <div class="messages" id="messages">
+      <div class="empty" id="emptyChat">Write a message as the customer. The assistant answers, and the right side shows how it read the feeling.</div>
+    </div>
+    <div class="composer">
+      <textarea id="input" placeholder="Type a customer message… (Enter to send, Shift+Enter for a new line)"></textarea>
+      <div class="side"><button class="primary" id="sendBtn">Send</button></div>
+      <div class="voice">Attach a voice clip to this message:
+        <select id="audioSel"><option value="">none</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="viz">
+      <div class="card graph-card">
+        <div class="graph-tools">
+          <button data-view="3d" class="on">3D</button>
+          <button data-view="va">Valence × Activity</button>
+          <button data-view="vd">Valence × Dominance</button>
+          <button data-view="da">Dominance × Activity</button>
+          <span class="hint">drag to turn · scroll to zoom</span>
+        </div>
+        <canvas id="graph"></canvas>
+        <div class="tip" id="tip"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="side-col">
+        <div class="card timeline-card">
+          <h3>Mood over the conversation</h3>
+          <canvas id="timeline"></canvas>
+          <div class="tl-legend">
+            <span><i style="--c:#2ca02c"></i>valence</span>
+            <span><i style="--c:#ff7f0e"></i>activity</span>
+            <span><i style="--c:#9467bd"></i>dominance</span>
+            <span><i class="dash" style="--c:#2ca02c"></i>remembered mood (V)</span>
+            <span><i class="dash" style="--c:#ff7f0e"></i>remembered mood (A)</span>
+          </div>
+        </div>
+        <div class="card panel" id="decisionCard" style="padding:12px 14px">
+          <h3>Assistant decision</h3>
+          <div class="sub" id="decisionEmpty">No message yet.</div>
+          <div id="decisionBody" style="display:none">
+            <span class="chip big-chip" id="actionChip"></span>
+            <div class="sub" id="actionMeaning" style="margin-top:6px"></div>
+            <div class="reason" id="ruleReason"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card analysis">
+      <div class="analysis-head"><h2 id="aTitle">Analysis</h2><span class="quote" id="aQuote">Select a message to see its details.</span></div>
+      <div class="grid" id="aGrid" style="display:none">
+        <div class="panel">
+          <h3>Feeling dimensions</h3>
+          <div id="gauges"></div>
+        </div>
+        <div class="panel">
+          <h3>Feeling label</h3>
+          <div><span class="chip label big-chip" id="labelChip"></span> <span class="sub" id="secondLabel"></span></div>
+          <div class="sub" style="margin-top:8px">Confidence</div>
+          <div class="conf"><div id="confBar"></div></div>
+          <div class="sub" id="confText"></div>
+          <dl class="kv" id="contextKv"></dl>
+        </div>
+        <div class="panel">
+          <h3>Words that counted</h3>
+          <div class="words" id="words"></div>
+          <div class="sub" id="wordsNote" style="margin-top:6px"></div>
+          <div id="flagsBox" style="margin-top:8px"></div>
+        </div>
+        <div class="panel">
+          <h3>Remembered mood &amp; voice</h3>
+          <dl class="kv" id="stateKv"></dl>
+          <dl class="kv" id="voiceKv"></dl>
+        </div>
+        <div class="panel" id="humanPanel" style="display:none">
+          <h3>Human rating vs engine</h3>
+          <dl class="kv" id="humanKv"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var ACTION_MEANING = {
+  ANSWER: "A normal, factual answer.",
+  ANSWER_EMPATHIC: "An answer that also acknowledges the customer's feelings.",
+  ASK_CLARIFICATION: "Asks what the customer means before answering.",
+  OFFER_HUMAN: "Offers a transfer to a human colleague (the customer can accept or decline).",
+  ESCALATE: "Hands the case to a human immediately, as a priority.",
+  CLOSE_POSITIVE: "Ends the conversation on a positive note."
+};
+var LABEL_ORDER = ["neutral", "calm", "joy", "anger", "frustration", "fear", "sadness"];
+var meta = { prototypes: {}, colours: {}, audio: [], scenarios: [], conversations: [], raters: [] };
+var turns = [];
+var selected = -1;
+var view = { yaw: -0.85, pitch: 0.38, zoom: 1.0 };
+var projected = [];
+var busy = false;
+
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
+function fmt(x) { if (x === null || x === undefined || isNaN(x)) return "–"; return (x >= 0 ? "+" : "") + Number(x).toFixed(2); }
+function colour(label) { return meta.colours[label] || "#7f7f7f"; }
+
+function api(path, body) {
+  var options = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  return fetch(path, options).then(function (r) {
+    return r.json().then(function (data) { if (!r.ok) throw new Error(data.error || ("HTTP " + r.status)); return data; });
+  });
+}
+function showError(message) {
+  var bar = $("errorBar");
+  if (!message) { bar.style.display = "none"; return; }
+  bar.textContent = message; bar.style.display = "block";
+}
+
+// ------------------------------------------------------------------ chat
+function setMode(text) { $("mode").textContent = text; }
+function renderChat() {
+  var box = $("messages");
+  box.textContent = "";
+  if (!turns.length) {
+    box.appendChild(el("div", "empty", "Write a message as the customer. The assistant answers, and the right side shows how it read the feeling."));
+  }
+  turns.forEach(function (t, i) {
+    var u = el("div", "bubble user" + (i === selected ? " selected" : ""));
+    u.appendChild(el("div", "turn-no", "Customer · turn " + (i + 1)));
+    u.appendChild(el("div", "", t.text === "" ? "(empty message)" : t.text));
+    var um = el("div", "meta");
+    var lab = el("span", "chip", t.label); um.appendChild(lab);
+    if (t.audio) um.appendChild(el("span", "chip", "voice: " + t.audio));
+    if (t.human) um.appendChild(el("span", "chip", "rated: " + t.human.label));
+    u.appendChild(um);
+    u.onclick = function () { select(i); };
+    box.appendChild(u);
+    var b = el("div", "bubble bot" + (i === selected ? " selected" : ""));
+    b.appendChild(el("div", "turn-no", "Assistant"));
+    b.appendChild(el("div", "", t.reply || ""));
+    var bm = el("div", "meta");
+    bm.appendChild(el("span", "chip", t.action));
+    if (t.human) bm.appendChild(el("span", "chip " + (t.human.action === t.action ? "grey" : "warn"), "rated: " + t.human.action));
+    b.appendChild(bm);
+    b.onclick = function () { select(i); };
+    box.appendChild(b);
+  });
+  $("turnCount").textContent = turns.length + (turns.length === 1 ? " message" : " messages");
+  var sel = box.querySelector(".bubble.selected");
+  if (sel && selected !== turns.length - 1) sel.scrollIntoView({ block: "nearest" });
+  else box.scrollTop = box.scrollHeight;
+}
+
+function select(i) {
+  selected = i;
+  renderChat();
+  renderAnalysis();
+  drawGraph();
+  drawTimeline();
+}
+
+function send() {
+  if (busy) return;
+  var text = $("input").value.trim();
+  var audio = $("audioSel").value;
+  if (!text && !audio) { $("input").focus(); return; }
+  if (turns.length && turns[0].fromReplay) { turns = []; selected = -1; api("/api/reset", {}); }
+  busy = true; $("sendBtn").disabled = true; showError("");
+  api("/api/process", { text: text, audio: audio || null }).then(function (turn) {
+    turns.push(turn);
+    $("input").value = ""; $("audioSel").value = "";
+    setMode("Live chat");
+    select(turns.length - 1);
+  }).catch(function (e) { showError(e.message); })
+    .then(function () { busy = false; $("sendBtn").disabled = false; $("input").focus(); });
+}
+
+function resetConversation() {
+  return api("/api/reset", {}).then(function () {
+    turns = []; selected = -1; setMode("Live chat"); select(-1); showError("");
+  }).catch(function (e) { showError(e.message); });
+}
+
+function replay(result, modeText) {
+  turns = []; selected = -1; select(-1); setMode(modeText);
+  var items = result.turns.map(function (t) { t.fromReplay = true; return t; });
+  var i = 0;
+  (function step() {
+    if (i >= items.length) { busy = false; return; }
+    turns.push(items[i]); i += 1; select(turns.length - 1);
+    setTimeout(step, 550);
+  })();
+}
+
+function playScenario() {
+  var id = $("scenarioSel").value; if (!id || busy) return;
+  busy = true; $("tools").open = false; showError("");
+  api("/api/scenario", { id: id }).then(function (r) {
+    replay(r, "Scenario: " + r.title + (r.expected ? " — expected: " + r.expected : ""));
+  }).catch(function (e) { busy = false; showError(e.message); });
+}
+
+function compare() {
+  var id = $("compareSel").value; if (!id || busy) return;
+  busy = true; $("tools").open = false; showError("");
+  api("/api/compare", { id: id }).then(function (r) {
+    replay(r, "Comparing conversation " + r.id + " (" + r.split + " split) with the human ratings");
+  }).catch(function (e) { busy = false; showError(e.message); });
+}
+
+// -------------------------------------------------------------- analysis
+function gauge(name, value, human, cls, low, high) {
+  var g = el("div", "gauge");
+  var top = el("div", "top");
+  top.appendChild(el("span", "", name));
+  var v = el("b", "", fmt(value));
+  top.appendChild(v);
+  g.appendChild(top);
+  var bar = el("div", "bar " + cls);
+  var m = el("div", "mark"); m.style.left = (50 + 50 * Math.max(-1, Math.min(1, value || 0))) + "%"; bar.appendChild(m);
+  if (human !== undefined && human !== null) {
+    var h = el("div", "mark human"); h.style.left = (50 + 50 * human) + "%"; h.title = "human rating " + fmt(human); bar.appendChild(h);
+  }
+  g.appendChild(bar);
+  var ends = el("div", "ends"); ends.appendChild(el("span", "", low)); ends.appendChild(el("span", "", high)); g.appendChild(ends);
+  return g;
+}
+function kv(dl, key, value) { dl.appendChild(el("dt", "", key)); var dd = el("dd"); if (value instanceof Node) dd.appendChild(value); else dd.textContent = value; dl.appendChild(dd); }
+
+function renderAnalysis() {
+  var t = turns[selected];
+  var grid = $("aGrid");
+  if (!t) {
+    $("aTitle").textContent = "Analysis"; $("aQuote").textContent = "Send a message to see how the engine reads it.";
+    grid.style.display = "none"; $("decisionEmpty").style.display = "block"; $("decisionBody").style.display = "none";
+    return;
+  }
+  grid.style.display = "grid";
+  $("aTitle").textContent = "Turn " + (selected + 1);
+  $("aQuote").textContent = "“" + (t.text || "") + "”";
+  // decision
+  $("decisionEmpty").style.display = "none"; $("decisionBody").style.display = "block";
+  $("actionChip").textContent = t.action;
+  $("actionMeaning").textContent = ACTION_MEANING[t.action] || "";
+  $("ruleReason").textContent = (t.rule ? t.rule + ": " : "") + (t.reason || "");
+  // gauges
+  var gs = $("gauges"); gs.textContent = "";
+  var h = t.human || {};
+  gs.appendChild(gauge("Valence (pleasure)", t.valence, h.valence, "v", "unpleasant", "pleasant"));
+  gs.appendChild(gauge("Activity (energy)", t.activity, h.activity, "a", "calm / tired", "agitated"));
+  gs.appendChild(gauge("Dominance (control)", t.dominance, h.dominance, "d", "helpless", "in control"));
+  if (t.human) gs.appendChild(el("div", "sub", "● engine   ◆ human rating"));
+  // label
+  var lc = $("labelChip"); lc.textContent = t.label; lc.style.setProperty("--c", colour(t.label));
+  $("secondLabel").textContent = t.second_label ? "next closest: " + t.second_label : "";
+  var c = Math.max(0, Math.min(1, t.confidence || 0));
+  $("confBar").style.width = (c * 100).toFixed(0) + "%";
+  $("confText").textContent = (c * 100).toFixed(0) + "% — how much evidence the engine found";
+  var ctx = $("contextKv"); ctx.textContent = "";
+  kv(ctx, "Language", t.language || "–");
+  kv(ctx, "Topic (intent)", t.intent || "–");
+  kv(ctx, "Sarcasm score", t.sarcasm === undefined || t.sarcasm === null ? "–" : Number(t.sarcasm).toFixed(2) + " (flag at 0.60)");
+  // words
+  var words = $("words"); words.textContent = "";
+  (t.evidence || []).forEach(function (e) {
+    var w = el("span", "word " + (e[1] < -0.05 ? "neg" : (e[1] > 0.05 ? "pos" : "")), e[0] + "  " + fmt(e[1]));
+    w.title = "valence " + fmt(e[1]) + " · activity " + fmt(e[2]) + " · dominance " + fmt(e[3]);
+    words.appendChild(w);
+  });
+  $("wordsNote").textContent = (t.evidence && t.evidence.length) ? "Number = the word's push on valence, after negation, intensity and sarcasm rules." : "No words from the emotion word list were found in this message.";
+  var fb = $("flagsBox"); fb.textContent = "";
+  if (t.flags && t.flags.length) {
+    fb.appendChild(el("div", "sub", "Flags"));
+    var fw = el("div", "words"); t.flags.forEach(function (f) { fw.appendChild(el("span", "chip grey", f)); }); fb.appendChild(fw);
+  }
+  // state & voice
+  var st = $("stateKv"); st.textContent = "";
+  var s = t.state || {};
+  kv(st, "Mood valence", fmt(s.valence));
+  kv(st, "Mood activity", fmt(s.activity));
+  kv(st, "Negative streak", s.neg_streak === undefined ? "–" : String(s.neg_streak) + " turn(s)");
+  kv(st, "Trend", s.trend === undefined ? "–" : fmt(s.trend) + (s.trend < -0.2 ? " (getting worse)" : ""));
+  var vk = $("voiceKv"); vk.textContent = "";
+  if (t.voice) {
+    kv(vk, "Voice used", t.audio || "yes");
+    kv(vk, "Text alone", "V " + fmt(t.text_only && t.text_only.v) + " · A " + fmt(t.text_only && t.text_only.a));
+    kv(vk, "Voice alone", "A " + fmt(t.voice.activity) + " · confidence " + Number(t.voice.confidence || 0).toFixed(2));
+    kv(vk, "Combined", "V " + fmt(t.valence) + " · A " + fmt(t.activity));
+  } else {
+    kv(vk, "Voice", t.audio ? "clip could not be used (see flags)" : "no clip attached (text only)");
+  }
+  // human comparison
+  var hp = $("humanPanel"), hk = $("humanKv");
+  if (t.human) {
+    hp.style.display = "block"; hk.textContent = "";
+    function cmp(a, b) { var s = el("span"); s.appendChild(el("span", "", b + "  ")); s.appendChild(el("span", a === b ? "ok" : "no", a === b ? "match" : "engine: " + a)); return s; }
+    kv(hk, "Rated by", t.human.raters + " rater(s)");
+    kv(hk, "Valence", "human " + fmt(t.human.valence) + " · engine " + fmt(t.valence));
+    kv(hk, "Activity", "human " + fmt(t.human.activity) + " · engine " + fmt(t.activity));
+    kv(hk, "Dominance", "human " + fmt(t.human.dominance) + " · engine " + fmt(t.dominance));
+    kv(hk, "Label", cmp(t.label, t.human.label || "tie"));
+    kv(hk, "Action", cmp(t.action, t.human.action || "tie"));
+  } else { hp.style.display = "none"; }
+}
+
+// ------------------------------------------------------------- 3D graph
+var canvas = $("graph"), g2 = canvas.getContext("2d");
+function sizeCanvas(c) {
+  var r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  var w = Math.max(10, Math.round(r.width * dpr)), h = Math.max(10, Math.round(r.height * dpr));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return { w: r.width, h: r.height, dpr: dpr };
+}
+function project(p, box) {
+  var x = p[0], y = p[1], z = p[2];
+  var cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+  var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+  var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+  var f = 5.2 / (5.2 - z2);
+  var s = Math.min(box.w, box.h) * 0.30 * view.zoom;
+  return { x: box.w / 2 + x1 * f * s, y: box.h / 2 + 10 - y2 * f * s, z: z2, f: f };
+}
+function line(a, b, style, width, dash) {
+  g2.beginPath(); g2.setLineDash(dash || []); g2.strokeStyle = style; g2.lineWidth = width || 1;
+  g2.moveTo(a.x, a.y); g2.lineTo(b.x, b.y); g2.stroke(); g2.setLineDash([]);
+}
+function text(t, p, style, size, align, weight, noHalo) {
+  g2.font = (weight || "") + " " + (size || 11) + "px system-ui, sans-serif";
+  g2.textAlign = align || "center"; g2.textBaseline = "middle";
+  if (!noHalo) { g2.lineJoin = "round"; g2.lineWidth = 3.5; g2.strokeStyle = "rgba(255,255,255,.92)"; g2.strokeText(t, p.x, p.y); }
+  g2.fillStyle = style; g2.fillText(t, p.x, p.y);
+}
+function drawGraph() {
+  var box = sizeCanvas(canvas);
+  g2.setTransform(box.dpr, 0, 0, box.dpr, 0, 0);
+  g2.clearRect(0, 0, box.w, box.h);
+  var P = function (p) { return project(p, box); };
+  // floor grid at activity = -1
+  for (var k = -1; k <= 1.001; k += 0.5) {
+    line(P([k, -1, -1]), P([k, -1, 1]), "#e9ecf1", 1);
+    line(P([-1, -1, k]), P([1, -1, k]), "#e9ecf1", 1);
+  }
+  // cube edges
+  var c = [-1, 1];
+  c.forEach(function (a) { c.forEach(function (b) {
+    line(P([-1, a, b]), P([1, a, b]), "#d5d9e0", 1);
+    line(P([a, -1, b]), P([a, 1, b]), "#d5d9e0", 1);
+    line(P([a, b, -1]), P([a, b, 1]), "#d5d9e0", 1);
+  }); });
+  // axes through the neutral centre
+  var axes = [
+    { a: [-1.18, 0, 0], b: [1.18, 0, 0], lo: "unpleasant", hi: "pleasant", name: "VALENCE" },
+    { a: [0, -1.18, 0], b: [0, 1.18, 0], lo: "calm", hi: "agitated", name: "ACTIVITY" },
+    { a: [0, 0, -1.18], b: [0, 0, 1.18], lo: "helpless", hi: "in control", name: "DOMINANCE" }
+  ];
+  axes.forEach(function (ax) {
+    var A = P(ax.a), B = P(ax.b);
+    line(A, B, "#8a92a0", 1.3);
+    text(ax.hi, P(ax.b.map(function (v) { return v * 1.16; })), "#4b5563", 11, "center", "600");
+    text(ax.lo, P(ax.a.map(function (v) { return v * 1.16; })), "#9aa1ad", 11);
+    var n = P(ax.b.map(function (v) { return v * 1.16; })); n.y += 13; text(ax.name, n, "#9aa1ad", 9, "center", "600");
+  });
+  // label prototypes (reference points)
+  Object.keys(meta.prototypes).forEach(function (label) {
+    var p = P(meta.prototypes[label]);
+    g2.beginPath(); g2.setLineDash([3, 3]); g2.strokeStyle = colour(label); g2.lineWidth = 1.5;
+    g2.arc(p.x, p.y, 9 * p.f, 0, Math.PI * 2); g2.stroke(); g2.setLineDash([]);
+    text(label, { x: p.x, y: p.y - 15 * p.f }, colour(label), 11, "center", "600");
+  });
+  // conversation: human ratings, path, points
+  projected = [];
+  var pts = turns.map(function (t) { return P([t.valence || 0, t.activity || 0, t.dominance || 0]); });
+  turns.forEach(function (t, i) {
+    var p = pts[i];
+    line(p, P([t.valence || 0, -1, t.dominance || 0]), "rgba(80,90,110,.25)", 1, [2, 3]);
+    var floor = P([t.valence || 0, -1, t.dominance || 0]);
+    g2.beginPath(); g2.fillStyle = "rgba(80,90,110,.18)"; g2.ellipse(floor.x, floor.y, 4 * floor.f, 2 * floor.f, 0, 0, Math.PI * 2); g2.fill();
+    if (t.human) {
+      var hp = P([t.human.valence, t.human.activity, t.human.dominance]);
+      line(hp, p, "#f2b705", 1.5, [4, 3]);
+      var r = 7 * hp.f;
+      g2.beginPath(); g2.moveTo(hp.x, hp.y - r); g2.lineTo(hp.x + r, hp.y); g2.lineTo(hp.x, hp.y + r); g2.lineTo(hp.x - r, hp.y); g2.closePath();
+      g2.fillStyle = "#fff7d6"; g2.fill(); g2.strokeStyle = "#c99700"; g2.lineWidth = 1.5; g2.stroke();
+      projected.push({ i: i, x: hp.x, y: hp.y, r: r + 3, human: true });
+    }
+  });
+  for (var i = 1; i < pts.length; i++) line(pts[i - 1], pts[i], "rgba(47,91,211,.55)", 2);
+  var order = turns.map(function (_, i) { return i; }).sort(function (a, b) { return pts[a].z - pts[b].z; });
+  order.forEach(function (i) {
+    var t = turns[i], p = pts[i], r = (i === selected ? 11 : 9) * p.f;
+    if (i === selected) { g2.beginPath(); g2.arc(p.x, p.y, r + 5, 0, Math.PI * 2); g2.fillStyle = "rgba(242,183,5,.35)"; g2.fill(); }
+    g2.beginPath(); g2.arc(p.x, p.y, r, 0, Math.PI * 2); g2.fillStyle = colour(t.label); g2.fill();
+    g2.lineWidth = 2; g2.strokeStyle = "#fff"; g2.stroke();
+    text(String(i + 1), p, "#fff", 10 * p.f + 1, "center", "700", true);
+    projected.push({ i: i, x: p.x, y: p.y, r: r + 3 });
+  });
+  if (!turns.length) text("Your messages will appear here as numbered points", { x: box.w / 2, y: box.h - 14 }, "#9aa1ad", 12);
+}
+
+function drawTimeline() {
+  var c = $("timeline"), box = sizeCanvas(c), x = c.getContext("2d");
+  x.setTransform(box.dpr, 0, 0, box.dpr, 0, 0); x.clearRect(0, 0, box.w, box.h);
+  var L = 30, R = box.w - 10, T = 8, B = box.h - 20;
+  var Y = function (v) { return T + (1 - (v + 1) / 2) * (B - T); };
+  x.strokeStyle = "#e3e6eb"; x.lineWidth = 1; x.font = "10px system-ui"; x.fillStyle = "#9aa1ad"; x.textAlign = "right"; x.textBaseline = "middle";
+  [-1, 0, 1].forEach(function (v) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(R, Y(v)); x.stroke(); x.fillText((v > 0 ? "+" : "") + v, L - 6, Y(v)); });
+  if (!turns.length) { x.textAlign = "center"; x.fillText("no messages yet", (L + R) / 2, (T + B) / 2); return; }
+  var n = turns.length, X = function (i) { return n === 1 ? (L + R) / 2 : L + 8 + i * (R - L - 16) / (n - 1); };
+  function series(get, colour, dash) {
+    x.beginPath(); x.setLineDash(dash || []); x.strokeStyle = colour; x.lineWidth = 2;
+    turns.forEach(function (t, i) { var v = get(t); if (v === null || v === undefined) return; if (i === 0) x.moveTo(X(i), Y(v)); else x.lineTo(X(i), Y(v)); });
+    x.stroke(); x.setLineDash([]);
+    turns.forEach(function (t, i) { var v = get(t); if (v === null || v === undefined || dash) return; x.beginPath(); x.arc(X(i), Y(v), i === selected ? 4 : 2.5, 0, Math.PI * 2); x.fillStyle = colour; x.fill(); });
+  }
+  series(function (t) { return t.state ? t.state.valence : null; }, "#2ca02c", [5, 4]);
+  series(function (t) { return t.state ? t.state.activity : null; }, "#ff7f0e", [5, 4]);
+  series(function (t) { return t.valence; }, "#2ca02c");
+  series(function (t) { return t.activity; }, "#ff7f0e");
+  series(function (t) { return t.dominance; }, "#9467bd");
+  x.fillStyle = "#9aa1ad"; x.textAlign = "center";
+  turns.forEach(function (_, i) { x.fillText(String(i + 1), X(i), B + 11); });
+  if (selected >= 0) { x.strokeStyle = "rgba(242,183,5,.8)"; x.lineWidth = 1; x.beginPath(); x.moveTo(X(selected), T); x.lineTo(X(selected), B); x.stroke(); }
+}
+
+// ----------------------------------------------------- graph interaction
+var drag = null;
+canvas.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); canvas.classList.add("dragging"); });
+canvas.addEventListener("pointermove", function (e) {
+  if (drag) {
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+    view.yaw += dx * 0.01; view.pitch = Math.max(-1.57, Math.min(1.57, view.pitch + dy * 0.01));
+    drag.x = e.clientX; drag.y = e.clientY; setViewButtons(null); drawGraph(); hideTip(); return;
+  }
+  var hit = hitTest(e); if (hit) showTip(hit, e); else hideTip();
+});
+canvas.addEventListener("pointerup", function (e) {
+  canvas.classList.remove("dragging");
+  if (drag && !drag.moved) { var hit = hitTest(e); if (hit) select(hit.i); }
+  drag = null;
+});
+canvas.addEventListener("pointerleave", hideTip);
+canvas.addEventListener("wheel", function (e) { e.preventDefault(); view.zoom = Math.max(0.6, Math.min(2.6, view.zoom * (e.deltaY < 0 ? 1.1 : 0.91))); drawGraph(); }, { passive: false });
+canvas.addEventListener("dblclick", function () { setView("3d"); });
+function hitTest(e) {
+  var r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, best = null, bd = 1e9;
+  projected.forEach(function (p) { var d = Math.hypot(p.x - mx, p.y - my); if (d < p.r && d < bd) { bd = d; best = p; } });
+  return best;
+}
+function showTip(hit, e) {
+  var t = turns[hit.i], tip = $("tip"), r = canvas.getBoundingClientRect(), host = canvas.parentElement.getBoundingClientRect();
+  var who = hit.human ? "Human rating" : "Engine";
+  var v = hit.human ? t.human : t;
+  tip.textContent = "Turn " + (hit.i + 1) + " · " + who + "\n“" + (t.text || "").slice(0, 80) + "”\nV " + fmt(v.valence) + "  A " + fmt(v.activity) + "  D " + fmt(v.dominance) + "\n" + (v.label || "") + " → " + (v.action || "");
+  tip.style.whiteSpace = "pre-wrap";
+  tip.style.left = (e.clientX - host.left + 14) + "px"; tip.style.top = (e.clientY - host.top + 10) + "px"; tip.style.display = "block";
+}
+function hideTip() { $("tip").style.display = "none"; }
+var VIEWS = { "3d": [-0.85, 0.38], va: [0, 0], vd: [0, -1.5707], da: [1.5707, 0] };
+function setView(name) { var v = VIEWS[name]; view.yaw = v[0]; view.pitch = v[1]; view.zoom = 1; setViewButtons(name); drawGraph(); }
+function setViewButtons(name) { document.querySelectorAll("[data-view]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === name); }); }
+document.querySelectorAll("[data-view]").forEach(function (b) { b.onclick = function () { setView(b.getAttribute("data-view")); }; });
+
+// ---------------------------------------------------------------- start
+function fillSelect(sel, items, value, label) {
+  sel.textContent = "";
+  items.forEach(function (it) { var o = el("option", "", label(it)); o.value = value(it); sel.appendChild(o); });
+}
+function init() {
+  api("/api/meta").then(function (m) {
+    meta = m;
+    var legend = $("legend"); legend.textContent = "";
+    LABEL_ORDER.forEach(function (l) { var s = el("span", "", l); s.style.setProperty("--c", colour(l)); legend.appendChild(s); });
+    legend.appendChild(el("span", "", "dashed circles = where each feeling sits"));
+    m.audio.forEach(function (a) { var o = el("option", "", a); o.value = a; $("audioSel").appendChild(o); });
+    fillSelect($("scenarioSel"), m.scenarios, function (s) { return s.id; }, function (s) { return s.id.split("/")[1].replace(/_/g, " ") + " (" + s.turns + ")"; });
+    if (m.conversations.length) {
+      fillSelect($("compareSel"), m.conversations, function (c) { return c.id; }, function (c) { return c.id + " · " + c.split + " · " + c.turns + " turns"; });
+      $("compareNote").textContent = "Replays a conversation rated by " + m.raters.join(", ") + " and shows the ratings (◆) next to the engine (●).";
+    } else {
+      $("compareSel").disabled = true; $("compareBtn").disabled = true;
+      $("compareNote").textContent = "No ratings found in engine/evaluation/ratings yet.";
+    }
+    return api("/api/reset", {});
+  }).then(function () { select(-1); }).catch(function (e) { showError("Could not reach the engine: " + e.message); });
+}
+$("sendBtn").onclick = send;
+$("input").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+$("resetBtn").onclick = resetConversation;
+$("scenarioBtn").onclick = playScenario;
+$("compareBtn").onclick = compare;
+window.addEventListener("resize", function () { drawGraph(); drawTimeline(); });
+init();
+</script>
+</body>
+</html>
