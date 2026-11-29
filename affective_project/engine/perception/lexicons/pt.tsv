@@ -6,10 +6,10 @@ boa	POSITIVE
 excelente	POSITIVE			
 perfeito	POSITIVE			
 perfeita	POSITIVE			
-fantástico	POSITIVE			
-fantástica	POSITIVE			
-maravilhoso	POSITIVE			
-maravilhosa	POSITIVE			
+fantástico	JOY			
+fantástica	JOY			
+maravilhoso	JOY			
+maravilhosa	JOY			
 útil	POSITIVE			
 utilmente	POSITIVE			
 fácil	POSITIVE			
@@ -43,8 +43,8 @@ emocionante	JOY
 entusiasmado	JOY			
 entusiasmada	JOY			
 entusiasmante	JOY			
-excitado	JOY			
-excitada	JOY			
+excitado	NEUTRAL			
+excitada	NEUTRAL			
 alegre	JOY			
 alegria	JOY			
 radiante	JOY			
@@ -57,8 +57,8 @@ fabuloso	JOY
 fabulosa	JOY			
 extraordinário	JOY			
 extraordinária	JOY			
-soberbo	JOY			
-soberba	JOY			
+soberbo	NEUTRAL			
+soberba	NEUTRAL			
 magnífico	JOY			
 magnífica	JOY			
 espetacular	JOY			
@@ -69,7 +69,7 @@ péssimo	PROBLEM
 péssima	PROBLEM			
 terrível	PROBLEM			
 horrível	PROBLEM			
-inaceitável	PROBLEM			
+inaceitável	FRUSTRATION			
 frustrante	FRUSTRATION			
 frustrado	FRUSTRATION			
 frustrada	FRUSTRATION			
@@ -138,8 +138,8 @@ desiludido	SADNESS
 desiludida	SADNESS			
 desmotivado	SADNESS			
 desmotivada	SADNESS			
-sozinho	SADNESS			
-sozinha	SADNESS			
+sozinho	NEUTRAL			
+sozinha	NEUTRAL			
 indiferente	SADNESS			
 apático	SADNESS			
 apática	SADNESS			

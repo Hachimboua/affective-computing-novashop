@@ -171,6 +171,56 @@ class PreprocessingTests(unittest.TestCase):
         self.assertEqual(detect_delimiter("Lexicon,term,suggested tier,my tier"), ",")
         self.assertEqual(detect_delimiter("Lexicon\tterm\tsuggested tier\tmy tier"), "\t")
 
+    def test_sync_keeps_each_lexicon_files_line_endings(self):
+        """A sync must not rewrite every line of a CRLF (Windows) lexicon."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            lexicon_dir = root / "lexicons"
+            lexicon_dir.mkdir()
+            endings = {
+                "en.tsv": "\r\n",
+                "pt.tsv": "\n",
+                "phrases_en.tsv": "\r\n",
+                "phrases_pt.tsv": "\n",
+            }
+            terms = {
+                "en.tsv": "word",
+                "pt.tsv": "palavra",
+                "phrases_en.tsv": "some phrase",
+                "phrases_pt.tsv": "outra frase",
+            }
+            for filename, ending in endings.items():
+                (lexicon_dir / filename).write_bytes(
+                    (
+                        "\t".join(TIERED_HEADER)
+                        + ending
+                        + "\t".join((terms[filename], "NEUTRAL", "", "", ""))
+                        + ending
+                    ).encode("utf-8")
+                )
+            sheet_path = root / "review.csv"
+            with sheet_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(("Lexicon", "term", "suggested tier", "my tier"))
+                for filename, term in terms.items():
+                    writer.writerow((filename, term, "NEUTRAL", "PROBLEM"))
+
+            sync_tiers(sheet_path, lexicon_dir)
+            contents = {
+                filename: (lexicon_dir / filename).read_bytes().decode("utf-8")
+                for filename in endings
+            }
+
+        for filename, ending in endings.items():
+            with self.subTest(filename=filename):
+                text = contents[filename]
+                self.assertIn("\tPROBLEM\t", text)
+                self.assertTrue(text.endswith(ending))
+                if ending == "\r\n":
+                    self.assertEqual(text.count("\r\n"), 2)
+                else:
+                    self.assertNotIn("\r", text)
+
     def test_loader_rejects_question_marks_and_replacement_characters(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "bad.tsv"

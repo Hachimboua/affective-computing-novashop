@@ -68,7 +68,11 @@ def sync_tiers(sheet_path, lexicon_dir=LEXICON_DIR):
     seen_entries = set()
     for filename in LEXICON_FILES:
         path = lexicon_dir / filename
-        lines = path.read_text(encoding="utf-8").splitlines()
+        raw = path.read_bytes().decode("utf-8")
+        # Keep each file's own line ending (the Windows checkout uses CRLF) so
+        # the git diff after a sync shows only the tiers that really changed.
+        newline = "\r\n" if "\r\n" in raw else "\n"
+        lines = raw.splitlines()
         output_lines = []
         found_header = False
         for line_number, line in enumerate(lines, 1):
@@ -98,7 +102,7 @@ def sync_tiers(sheet_path, lexicon_dir=LEXICON_DIR):
             seen_entries.add(key)
         if not found_header:
             raise ValueError("%s is missing the tiered lexicon header." % path)
-        updated_contents[path] = "\n".join(output_lines) + "\n"
+        updated_contents[path] = newline.join(output_lines) + newline
 
     extra_entries = set(selected_tiers) - seen_entries
     if extra_entries:
@@ -114,7 +118,7 @@ def sync_tiers(sheet_path, lexicon_dir=LEXICON_DIR):
             with tempfile.NamedTemporaryFile(
                 mode="w",
                 encoding="utf-8",
-                newline="\n",
+                newline="",
                 dir=str(lexicon_dir),
                 prefix=path.name + ".",
                 suffix=".tmp",
