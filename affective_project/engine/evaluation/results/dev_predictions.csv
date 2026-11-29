@@ -30,7 +30,7 @@ AI-D10-01,-0.25,-0.25,0.5,neutral,OFFER_HUMAN,0.0,0.0,0.0,neutral,OFFER_HUMAN,0.
 AI-D10-02,-0.75,0.5,0.75,anger,ESCALATE,0.0,-0.046,0.0,neutral,ESCALATE,0.522,escalation_cue no_affect_words
 AI-D10-03,1.0,0.0,0.75,joy,CLOSE_POSITIVE,0.476,-0.476,0.28,calm,ESCALATE,0.667,
 M1-01,0.0,0.0,0.0,neutral,ANSWER,0.0,-0.046,0.0,neutral,ANSWER,0.413,no_affect_words
-M1-02,0.0,0.0,0.0,neutral,ANSWER,0.476,-0.476,0.28,calm,CLOSE_POSITIVE,0.433,
+M1-02,0.0,0.0,0.0,neutral,ANSWER,0.476,-0.476,0.28,calm,ANSWER,0.433,
 M1-03,1.0,0.0,1.0,joy,CLOSE_POSITIVE,0.514,-0.109,0.28,calm,CLOSE_POSITIVE,0.649,exclamation
 M2-01,-1.0,0.0,0.0,fear,ANSWER_EMPATHIC,-0.28,-0.046,0.0,neutral,ANSWER_EMPATHIC,0.413,negative_event no_affect_words
 M2-02,-1.0,-1.0,-1.0,anger,ANSWER_EMPATHIC,-0.698,0.226,0.0,frustration,OFFER_HUMAN,0.412,negative_event repeated_issue trend_worsening

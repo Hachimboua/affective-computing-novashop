@@ -235,3 +235,23 @@
   (`não sei o que fazer`) was deliberately NOT added, because Claude had seen a
   test message containing it while preparing rater translations. The test
   split was not run before these fixes.
+
+## Delivery questions and the 3D window (29/11/2026, after the test run)
+
+- Built a local 3D VAD test window (`python -m engine.ui`): chat, rotatable
+  VAD cube with the label prototypes, mood timeline, decision, words that
+  counted, voice panel, scenario replay and comparison with the ratings.
+- Testing it showed a bug in mandatory scenario M1: "Hi, how long does
+  delivery usually take?" was read as GREETING and "Thanks. And can I change
+  my delivery address?" as CLOSING_THANKS (closed with "Have a good day"),
+  because no topic covered general delivery questions. "Where is my parcel?"
+  was UNKNOWN for the same reason.
+- Fix: a DELIVERY_INFO topic for delivery questions only (time, address,
+  cost, dispatch; EN and PT) with its own replies, ranked above the generic
+  ORDER_STATUS cues; "parcel"/"package" added to ORDER_STATUS and "hasn't
+  arrived" to DELIVERY_DELAY. A bare "delivery" cue was rejected because it
+  stopped "Obrigado, a entrega foi rápida" from closing positively.
+- This change came after the single test run, so it was checked: the test
+  split's predictions are identical (no test message contains the new cues).
+  Dev action accuracy 0.569 -> 0.586. M1 now gives ANSWER, ANSWER,
+  CLOSE_POSITIVE. 164 tests pass.

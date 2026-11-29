@@ -27,6 +27,6 @@ Raters: 1. Messages with ratings in this split: 30.
 
 Spearman(confidence, error): 0.209 (negative is good: more confidence, less error).
 
-Latency (full engine): median 0.312 ms, max 6.550 ms.
+Latency (full engine): median 0.300 ms, max 6.689 ms.
 
 Largest errors: see `test_errors.csv` (fill the `my_category` column yourself).

@@ -37,6 +37,10 @@ _EN_STEPS = {
         "Please share your order number and latest tracking update so I can help review the order status.",
         "Send the order number and most recent tracking update, and I can help interpret the status.",
     ),
+    "DELIVERY_INFO": (
+        "Delivery times and address changes depend on the order. Share your order number so I can help with the delivery details.",
+        "Tell me the order number and what you would like to know or change about the delivery, and I will guide you to the next step.",
+    ),
     "CLOSING_THANKS": (
         "I can continue to help if something is still unresolved.",
         "If another question comes up, tell me what you need and I can help with the next step.",
@@ -91,6 +95,10 @@ _PT_STEPS = {
         "Indique o número da encomenda e a atualização mais recente do rastreio para eu ajudar a verificar o estado.",
         "Partilhe o número da encomenda e o que aparece no rastreio para eu ajudar a interpretar o estado.",
     ),
+    "DELIVERY_INFO": (
+        "Os prazos de entrega e as alterações de morada dependem da encomenda. Indique o número da encomenda para eu ajudar com os detalhes da entrega.",
+        "Diga-me o número da encomenda e o que pretende saber ou alterar na entrega, e indicarei o próximo passo.",
+    ),
     "CLOSING_THANKS": (
         "Posso continuar a ajudar se ainda houver alguma questão por resolver.",
         "Se surgir outra questão, diga-me o que precisa e indicarei o próximo passo.",
@@ -117,6 +125,7 @@ _EN_PROBLEMS = {
     "ACCOUNT_LOGIN": "the account access problem",
     "PRODUCT_QUESTION": "the product question",
     "ORDER_STATUS": "the order question",
+    "DELIVERY_INFO": "the delivery question",
     "COMPLAINT_GENERAL": "the problem you described",
     "UNKNOWN": "this issue",
 }
@@ -129,6 +138,7 @@ _PT_PROBLEMS = {
     "ACCOUNT_LOGIN": "o problema de acesso à conta",
     "PRODUCT_QUESTION": "a questão sobre o produto",
     "ORDER_STATUS": "a questão sobre a encomenda",
+    "DELIVERY_INFO": "a questão sobre a entrega",
     "COMPLAINT_GENERAL": "o problema que descreveu",
     "UNKNOWN": "esta questão",
 }

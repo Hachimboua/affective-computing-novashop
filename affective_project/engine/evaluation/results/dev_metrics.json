@@ -489,13 +489,13 @@
       "action": {
         "n": 58,
         "ties_excluded": 0,
-        "accuracy": 0.569,
-        "macro_f1": 0.515,
+        "accuracy": 0.586,
+        "macro_f1": 0.529,
         "per_class": {
           "ANSWER": {
-            "precision": 0.647,
-            "recall": 0.524,
-            "f1": 0.579,
+            "precision": 0.667,
+            "recall": 0.571,
+            "f1": 0.615,
             "support": 21
           },
           "ANSWER_EMPATHIC": {
@@ -511,9 +511,9 @@
             "support": 3
           },
           "CLOSE_POSITIVE": {
-            "precision": 0.714,
+            "precision": 0.833,
             "recall": 0.625,
-            "f1": 0.667,
+            "f1": 0.714,
             "support": 8
           },
           "ESCALATE": {
@@ -540,12 +540,12 @@
           ],
           "matrix": [
             [
-              11,
+              12,
               2,
               5,
               1,
               0,
-              2
+              1
             ],
             [
               1,
@@ -589,7 +589,7 @@
             ]
           ]
         },
-        "mean_cost": 0.534
+        "mean_cost": 0.517
       },
       "calibration": {
         "bins": [
@@ -798,13 +798,13 @@
       "action": {
         "n": 58,
         "ties_excluded": 0,
-        "accuracy": 0.569,
-        "macro_f1": 0.514,
+        "accuracy": 0.586,
+        "macro_f1": 0.529,
         "per_class": {
           "ANSWER": {
-            "precision": 0.667,
-            "recall": 0.476,
-            "f1": 0.556,
+            "precision": 0.688,
+            "recall": 0.524,
+            "f1": 0.595,
             "support": 21
           },
           "ANSWER_EMPATHIC": {
@@ -820,9 +820,9 @@
             "support": 3
           },
           "CLOSE_POSITIVE": {
-            "precision": 0.714,
+            "precision": 0.833,
             "recall": 0.625,
-            "f1": 0.667,
+            "f1": 0.714,
             "support": 8
           },
           "ESCALATE": {
@@ -849,12 +849,12 @@
           ],
           "matrix": [
             [
-              10,
+              11,
               3,
               5,
               1,
               0,
-              2
+              1
             ],
             [
               0,
@@ -898,7 +898,7 @@
             ]
           ]
         },
-        "mean_cost": 0.534
+        "mean_cost": 0.517
       },
       "calibration": {
         "bins": [
@@ -1107,13 +1107,13 @@
       "action": {
         "n": 58,
         "ties_excluded": 0,
-        "accuracy": 0.603,
-        "macro_f1": 0.549,
+        "accuracy": 0.621,
+        "macro_f1": 0.563,
         "per_class": {
           "ANSWER": {
-            "precision": 0.647,
-            "recall": 0.524,
-            "f1": 0.579,
+            "precision": 0.667,
+            "recall": 0.571,
+            "f1": 0.615,
             "support": 21
           },
           "ANSWER_EMPATHIC": {
@@ -1129,9 +1129,9 @@
             "support": 3
           },
           "CLOSE_POSITIVE": {
-            "precision": 0.714,
+            "precision": 0.833,
             "recall": 0.625,
-            "f1": 0.667,
+            "f1": 0.714,
             "support": 8
           },
           "ESCALATE": {
@@ -1158,12 +1158,12 @@
           ],
           "matrix": [
             [
-              11,
+              12,
               2,
               5,
               1,
               0,
-              2
+              1
             ],
             [
               1,
@@ -1207,7 +1207,7 @@
             ]
           ]
         },
-        "mean_cost": 0.483
+        "mean_cost": 0.466
       },
       "calibration": {
         "bins": [
@@ -1416,13 +1416,13 @@
       "action": {
         "n": 58,
         "ties_excluded": 0,
-        "accuracy": 0.534,
-        "macro_f1": 0.501,
+        "accuracy": 0.552,
+        "macro_f1": 0.514,
         "per_class": {
           "ANSWER": {
-            "precision": 0.611,
-            "recall": 0.524,
-            "f1": 0.564,
+            "precision": 0.632,
+            "recall": 0.571,
+            "f1": 0.6,
             "support": 21
           },
           "ANSWER_EMPATHIC": {
@@ -1438,9 +1438,9 @@
             "support": 3
           },
           "CLOSE_POSITIVE": {
-            "precision": 0.714,
+            "precision": 0.833,
             "recall": 0.625,
-            "f1": 0.667,
+            "f1": 0.714,
             "support": 8
           },
           "ESCALATE": {
@@ -1467,12 +1467,12 @@
           ],
           "matrix": [
             [
-              11,
+              12,
               2,
               5,
               1,
               0,
-              2
+              1
             ],
             [
               2,
@@ -1516,7 +1516,7 @@
             ]
           ]
         },
-        "mean_cost": 0.552
+        "mean_cost": 0.534
       },
       "calibration": {
         "bins": [
@@ -1546,7 +1546,7 @@
     }
   },
   "latency_ms": {
-    "median": 0.31,
-    "max": 6.613
+    "median": 0.332,
+    "max": 6.875
   }
 }
